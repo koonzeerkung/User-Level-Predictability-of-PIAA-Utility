@@ -1,0 +1,7 @@
+genre,method,n,majority_class,majority_macro_f1
+art,ICI,91,A,0.3591549295774648
+art,MIR,84,A,0.35384615384615387
+fashion,ICI,84,A,0.3488372093023256
+fashion,MIR,78,A,0.390625
+scenery,ICI,72,C,0.3949579831932773
+scenery,MIR,61,A,0.3645833333333333

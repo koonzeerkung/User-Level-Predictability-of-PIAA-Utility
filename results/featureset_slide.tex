@@ -1,0 +1,120 @@
+\documentclass[12pt]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+\usepackage[table]{xcolor}
+\definecolor{winnerbg}{RGB}{223,240,223}
+\pagestyle{empty}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Which features actually matter?}}\\[8pt]
+\parbox{0.85\textwidth}{\centering\normalsize
+Same 6 models, same 3 label framings (SCC, $t{=}0.05$).
+Mean macro-F1 = averaged across AC-vs-B, A-vs-B, and A-vs-B-vs-C.}
+\end{center}
+
+\vspace{16pt}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}L{2.6cm}cL{6.3cm}c@{}}
+\toprule
+\textbf{Feature set} & \textbf{\#feat} & \textbf{What's in it} & \textbf{Mean Macro-F1} \\
+\midrule
+
+base (+giaa) & 8 &
+Behavioral consistency/typicality (6) + GIAA headroom scores (2) &
+0.513 \\
+\addlinespace
+
+\rowcolor{winnerbg}
+\textbf{base+eng} & \textbf{19} &
+\textbf{base (8) + 11 rating/crowd-deviation columns} &
+\textbf{0.519} \\
+\addlinespace
+
+onehot only & 109 &
+XPASS-paper user vector: personality survey + demographics, one-hot encoded &
+0.426 \\
+
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{18pt}
+
+\begin{center}
+\normalsize\parbox{0.85\textwidth}{\centering
+\textbf{Takeaway:} 8 well-chosen features (behavioral $+$ GIAA headroom) get
+you 99\% of the way there. Pure demographics alone (13$\times$ more features,
+no rating behavior) badly underperforms.}
+\end{center}
+
+\vspace{22pt}
+\begin{center}\rule{0.9\textwidth}{0.4pt}\end{center}
+\vspace{14pt}
+
+\begin{center}
+{\large \textbf{Row-by-row detail}}
+\end{center}
+
+\vspace{10pt}
+
+\begin{description}
+\item[\normalsize base (+giaa) --- 8 features, 0.513] \hfill \\
+\footnotesize
+6 behavioral columns from \texttt{\{genre\}\_behavioral.csv}:
+\texttt{consistency\_mae}/\texttt{consistency\_n\_pairs} (self-agreement on
+repeat-rated pictures), \texttt{early\_divergence\_mae}/\texttt{early\_n\_items}
+(how much a user's early ratings diverge from the crowd),
+\texttt{typicality\_1}/\texttt{typicality\_0} (counts of typical/atypical
+ratings). Plus 2 GIAA headroom scores from \texttt{tier1\_features.csv}:
+\texttt{giaa\_srocc}/\texttt{giaa\_ccc} --- how well the generic model already
+fits this user, before any personalization. These were unused until added
+mid-analysis; they turned out to be the single strongest univariate predictor
+of personalization gain (Spearman $r=-0.254$ vs.\ PG).
+
+\vspace{8pt}
+\item[\normalsize base+eng --- 19 features, 0.519 (winner)] \hfill \\
+\footnotesize
+Everything in base, plus 11 columns from \texttt{\{genre\}\_c\_features.csv}:
+rating volume/spread (\texttt{n\_ratings}, \texttt{rating\_mean},
+\texttt{rating\_std}), deviation from crowd consensus (\texttt{dev\_abs\_mean},
+\texttt{dev\_signed\_mean}, \texttt{z\_abs\_mean}, \texttt{z\_std}),
+picture-context (\texttt{pic\_sd\_mean}, \texttt{pic\_nusers\_mean}), and crowd
+agreement (\texttt{conformity\_rate}, \texttt{user\_crowd\_corr}). Only $+0.006$
+over base despite 11 extra columns --- most of what base+eng buys was already
+captured by the 2 giaa columns; the ``eng'' tier is close to redundant on its
+own. This 0.006 gap is likely within fold-to-fold noise (per-file std was
+$\pm$0.03--0.09 across the 6 label files) --- the real claim isn't that
+base+eng definitively wins, it's that the 11 extra features bought basically
+nothing either way.
+
+\vspace{8pt}
+\item[\normalsize onehot only --- 109 features, 0.426 (weakest)] \hfill \\
+\footnotesize
+Reproduces the XPASS paper's user-representation vector: Q1--Q10 personality
+survey + domain interest, one-hot encoded (7 bins each), plus age bins,
+gender, education, nationality one-hot. Zero rating-behavior or GIAA signal.
+Worst of every feature set tried in the full analysis, despite 13$\times$ more
+columns than base --- demographics/personality alone don't predict who
+benefits from personalization here.
+\end{description}
+
+\vspace{10pt}
+
+\begin{center}
+\footnotesize\parbox{0.85\textwidth}{\centering
+Why these 3: they bracket the full range with the fewest rows ---
+smallest-effective (base), best-overall (base+eng), and
+largest-yet-worst (onehot) --- so the full story (``less can be enough'' and
+``more isn't better'') shows in one glance. The complete 11-set inventory
+(all60, typ2, SMOTE, pooled+domain, etc.) is in \texttt{featureset\_reference.pdf}.}
+\end{center}
+
+\end{document}

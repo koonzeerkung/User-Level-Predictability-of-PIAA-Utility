@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\definecolor{colA}{HTML}{2A78D6}
+\definecolor{colB}{HTML}{EB6834}
+\definecolor{colC}{HTML}{1BAF7A}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\Large \textbf{How many A / B / C per label file?}}\\[6pt]
+\parbox{0.85\textwidth}{\centering\footnotesize
+Class counts across the 6 SCC label files (art/fashion/scenery $\times$ ICI/MIR), $t{=}0.05$,
+129 users each. Classes defined by personalization gain $PG = PIAA - GIAA$:
+\textbf{A} $=$ $PG>t$ (helps), \textbf{C} $=$ $0\le PG\le t$ (negligible),
+\textbf{B} $=$ $PG<0$ (hurts). B is threshold-invariant; the A/C split shifts with $t$.}
+\end{center}
+
+\vspace{14pt}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=15cm, height=8.5cm,
+    ybar,
+    bar width=9pt,
+    ymin=0, ymax=75,
+    ylabel={Number of users},
+    symbolic x coords={art/ICI, art/MIR, fashion/ICI, fashion/MIR, scenery/ICI, scenery/MIR},
+    xtick=data,
+    x tick label style={font=\small},
+    enlarge x limits=0.09,
+    ymajorgrids=true,
+    grid style={gray!25},
+    axis line style={gray!60},
+    tick style={draw=none},
+    legend style={
+        at={(0.5,1.02)}, anchor=south, legend columns=3,
+        draw=none, font=\small, /tikz/every even column/.append style={column sep=14pt}
+    },
+    nodes near coords,
+    every node near coord/.append style={font=\scriptsize, yshift=1pt},
+    ]
+
+\addplot[fill=colA, draw=none] coordinates {
+    (art/ICI,51) (art/MIR,46) (fashion/ICI,45) (fashion/MIR,50) (scenery/ICI,25) (scenery/MIR,35)
+};
+\addplot[fill=colB, draw=none] coordinates {
+    (art/ICI,38) (art/MIR,45) (fashion/ICI,45) (fashion/MIR,51) (scenery/ICI,57) (scenery/MIR,68)
+};
+\addplot[fill=colC, draw=none] coordinates {
+    (art/ICI,40) (art/MIR,38) (fashion/ICI,39) (fashion/MIR,28) (scenery/ICI,47) (scenery/MIR,26)
+};
+
+\legend{A (helps), B (hurts), C (negligible)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\vspace{10pt}
+
+\begin{center}
+\footnotesize\parbox{0.85\textwidth}{
+Scenery skews heavily toward B (hurts) under both PIAA methods --- MIR especially
+(68/129, 53\%). Art and fashion are closer to balanced across all three classes.}
+\end{center}
+
+\end{document}

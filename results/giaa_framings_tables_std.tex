@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\usepackage[table]{xcolor}
+\usepackage{capt-of}
+\definecolor{winnerbg}{RGB}{223,240,223}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\Large \textbf{PIAA Personalization-Utility Classification --- Results by Framing (with s.d.)}}\\[4pt]
+{\footnotesize SCC labels only, $t{=}0.05$. One model is trained per genre (art/fashion/scenery
+$\times$ ICI/MIR = 6 files); scores below are mean $\pm$ standard deviation across those 6 files,
+not from a single model pooling genres together. Macro-F1 per file = mean over 5$\times$5 repeated
+stratified CV, for the single best-performing model (fixed per row, not cherry-picked per file).
+Majority baseline = always predicting the modal class, same aggregation.
+\colorbox{winnerbg}{Highlighted row} = best-performing feature set/model pair (by mean) for that framing.
+Tables 1, 2, and 3 are deployable (every real user gets an answer); Table 4 (A vs C) is
+diagnostic only --- it drops class B entirely and was never trained to see one.}
+\end{center}
+
+\vspace{8pt}
+
+\begin{center}
+\footnotesize Classes (pooled, $t{=}0.05$): notB (A+C) $=470$, B $=304$ \quad ($n=774$)\par\medskip
+\begin{tabular}{lccc}
+\toprule
+Feature set & Model & Macro-F1 $\pm$ s.d. & $\Delta$ vs.\ majority \\
+\midrule
+\textit{Majority baseline} & \textit{---} & 0.380 $\pm$ 0.025 & \textit{---} \\
+\midrule
+\rowcolor{winnerbg} \textbf{base ({+}giaa)} & \textbf{Random Forest} & \textbf{0.565 $\pm$ 0.076} & \textbf{+0.185} \\
+base{+}eng & CatBoost & 0.560 $\pm$ 0.042 & +0.179 \\
+base4{+}typ2 & CatBoost & 0.558 $\pm$ 0.031 & +0.178 \\
+base{+}eng{+}emo{+}qip & LightGBM & 0.538 $\pm$ 0.035 & +0.158 \\
+base{+}eng{+}emo & CatBoost & 0.534 $\pm$ 0.051 & +0.154 \\
+all60 ({+}giaa) & Random Forest & 0.528 $\pm$ 0.041 & +0.147 \\
+eng{+}emo & Random Forest & 0.511 $\pm$ 0.033 & +0.131 \\
+base{+}eng{+}onehot & XGBoost & 0.511 $\pm$ 0.058 & +0.130 \\
+onehot only & Logistic Regression & 0.486 $\pm$ 0.043 & +0.106 \\
+\bottomrule
+\end{tabular}
+\medskip
+\captionof{table}{Model performance --- \textbf{AC vs B} (gain vs.\ loss framing)}
+\label{tab:ac_vs_b}
+\end{center}
+\begin{center}\footnotesize\parbox{0.9\textwidth}{\textit{SMOTE (class-weight / resample / resample+weight) tested on base{+}eng features; best SMOTE variant scored 0.560, i.e.\ 0.006 below the winning row above --- no improvement from resampling. pooled{+}domain (genres combined into one model) also tested but out of scope --- the deployment target here is a separate model per genre. $\pm$ values are the standard deviation across the 6 (genre$\times$method) files.}}\end{center}
+
+\bigskip
+
+\begin{center}
+\footnotesize Classes (pooled, $t{=}0.05$): A $=252$, B $=304$ \quad ($n=556$, C rows dropped)\par\medskip
+\begin{tabular}{lccc}
+\toprule
+Feature set & Model & Macro-F1 $\pm$ s.d. & $\Delta$ vs.\ majority \\
+\midrule
+\textit{Majority baseline} & \textit{---} & 0.363 $\pm$ 0.034 & \textit{---} \\
+\midrule
+\rowcolor{winnerbg} \textbf{base{+}eng} & \textbf{Logistic Regression} & \textbf{0.605 $\pm$ 0.034} & \textbf{+0.243} \\
+base ({+}giaa) & Random Forest & 0.591 $\pm$ 0.090 & +0.228 \\
+base{+}eng{+}emo & XGBoost & 0.582 $\pm$ 0.032 & +0.219 \\
+base{+}eng{+}emo{+}qip & XGBoost & 0.580 $\pm$ 0.042 & +0.218 \\
+all60 ({+}giaa) & CatBoost & 0.576 $\pm$ 0.060 & +0.213 \\
+base{+}eng{+}onehot & LightGBM & 0.570 $\pm$ 0.087 & +0.207 \\
+base4{+}typ2 & CatBoost & 0.564 $\pm$ 0.040 & +0.201 \\
+eng{+}emo & Random Forest & 0.534 $\pm$ 0.041 & +0.172 \\
+onehot only & SVM (RBF) & 0.487 $\pm$ 0.058 & +0.124 \\
+\bottomrule
+\end{tabular}
+\medskip
+\captionof{table}{Model performance --- \textbf{A vs B} (high-gain vs.\ loss, C dropped)}
+\label{tab:a_vs_b}
+\end{center}
+\begin{center}\footnotesize\parbox{0.9\textwidth}{\textit{SMOTE (class-weight / resample / resample+weight) tested on base{+}eng features; best SMOTE variant scored 0.605, i.e.\ 0.000 below the winning row above --- no improvement from resampling. pooled{+}domain (genres combined into one model) also tested but out of scope --- the deployment target here is a separate model per genre. $\pm$ values are the standard deviation across the 6 (genre$\times$method) files.}}\end{center}
+
+\bigskip
+
+\begin{center}
+\footnotesize Classes (pooled, $t{=}0.05$): A $=252$, B $=304$, C $=218$ \quad ($n=774$)\par\medskip
+\begin{tabular}{lccc}
+\toprule
+Feature set & Model & Macro-F1 $\pm$ s.d. & $\Delta$ vs.\ majority \\
+\midrule
+\textit{Majority baseline} & \textit{---} & 0.193 $\pm$ 0.021 & \textit{---} \\
+\midrule
+\rowcolor{winnerbg} \textbf{base{+}eng} & \textbf{CatBoost} & \textbf{0.392 $\pm$ 0.032} & \textbf{+0.199} \\
+base{+}eng{+}emo & CatBoost & 0.388 $\pm$ 0.042 & +0.195 \\
+base{+}eng{+}emo{+}qip & XGBoost & 0.386 $\pm$ 0.036 & +0.193 \\
+base ({+}giaa) & Random Forest & 0.384 $\pm$ 0.078 & +0.191 \\
+all60 ({+}giaa) & CatBoost & 0.378 $\pm$ 0.027 & +0.185 \\
+base4{+}typ2 & CatBoost & 0.372 $\pm$ 0.030 & +0.179 \\
+base{+}eng{+}onehot & LightGBM & 0.366 $\pm$ 0.049 & +0.173 \\
+eng{+}emo & XGBoost & 0.357 $\pm$ 0.020 & +0.164 \\
+onehot only & SVM (RBF) & 0.304 $\pm$ 0.044 & +0.111 \\
+\bottomrule
+\end{tabular}
+\medskip
+\captionof{table}{Model performance --- \textbf{A vs B vs C} (3-class)}
+\label{tab:a_vs_b_vs_c}
+\end{center}
+\begin{center}\footnotesize\parbox{0.9\textwidth}{\textit{SMOTE (class-weight / resample / resample+weight) tested on base{+}eng features; best SMOTE variant scored 0.392, i.e.\ 0.000 below the winning row above --- no improvement from resampling. pooled{+}domain (genres combined into one model) also tested but out of scope --- the deployment target here is a separate model per genre. $\pm$ values are the standard deviation across the 6 (genre$\times$method) files.}}\end{center}
+
+\bigskip
+
+\begin{center}
+\footnotesize Classes (pooled, $t{=}0.05$): A $=252$, C $=218$ \quad ($n=470$, B rows dropped)\par\medskip
+\begin{tabular}{lccc}
+\toprule
+Feature set & Model & Macro-F1 $\pm$ s.d. & $\Delta$ vs.\ majority \\
+\midrule
+\textit{Majority baseline} & \textit{---} & 0.369 $\pm$ 0.019 & \textit{---} \\
+\midrule
+\rowcolor{winnerbg} \textbf{base{+}eng{+}emo} & \textbf{LightGBM} & \textbf{0.558 $\pm$ 0.090} & \textbf{+0.189} \\
+base{+}eng{+}emo{+}qip & XGBoost & 0.555 $\pm$ 0.052 & +0.187 \\
+base ({+}giaa) & Logistic Regression & 0.555 $\pm$ 0.071 & +0.186 \\
+all60 ({+}giaa) & LightGBM & 0.554 $\pm$ 0.058 & +0.185 \\
+eng{+}emo & LightGBM & 0.551 $\pm$ 0.066 & +0.182 \\
+base{+}eng{+}onehot & LightGBM & 0.550 $\pm$ 0.115 & +0.182 \\
+base{+}eng & Random Forest & 0.549 $\pm$ 0.079 & +0.180 \\
+base4{+}typ2 & LightGBM & 0.538 $\pm$ 0.091 & +0.169 \\
+onehot only & CatBoost & 0.486 $\pm$ 0.058 & +0.117 \\
+\bottomrule
+\end{tabular}
+\medskip
+\captionof{table}{Model performance --- \textbf{A vs C} (strong-win vs.\ negligible, B dropped) --- \textit{diagnostic, not deployable}}
+\label{tab:a_vs_c}
+\end{center}
+\begin{center}\footnotesize\parbox{0.9\textwidth}{\textit{SMOTE (class-weight / resample / resample+weight) tested on base{+}eng features; best SMOTE variant scored 0.549, i.e.\ 0.009 below the winning row above --- no improvement from resampling. pooled{+}domain (genres combined into one model) also tested but out of scope --- the deployment target here is a separate model per genre. $\pm$ values are the standard deviation across the 6 (genre$\times$method) files.}}\end{center}
+\begin{center}\footnotesize\parbox{0.9\textwidth}{\textit{Diagnostic only, not deployable: real users include B, and this framing has never seen one --- feeding a real B user through this model at inference time is extrapolation, not classification. Candidate use: a second-stage model in a cascade (stage 1: AC-vs-B gate; stage 2, run only on users gated into ``AC, ranks strong-win vs.\ marginal for prioritizing compute).}}\end{center}
+
+\end{document}

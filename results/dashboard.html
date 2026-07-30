@@ -1,0 +1,366 @@
+<title>PIAA Classification — SCC Experiment Ledger</title>
+<style>
+  :root{
+    --paper:#f5f3ee; --panel:#fffdf9; --panel-2:#efece4;
+    --ink:#20242b; --ink-soft:#5b6068; --ink-faint:#8b9098;
+    --line:#e2ddd2; --line-strong:#d2ccbe;
+    --accent:#3d4db0; --accent-soft:#e7e9f6;
+    --good:#2f8f5b; --bad:#b4472e; --warn:#b8892a;
+    --track:#e8e4da; --barmuted:#b9bcc6;
+    --shadow:0 1px 2px rgba(30,34,45,.04),0 6px 20px rgba(30,34,45,.05);
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,monospace;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#14161a; --panel:#1c1f25; --panel-2:#23272e;
+      --ink:#e9e7e1; --ink-soft:#a3a8b2; --ink-faint:#6f757f;
+      --line:#2b2f37; --line-strong:#363b45;
+      --accent:#8b97e8; --accent-soft:#242a44;
+      --good:#5cbe86; --bad:#e08163; --warn:#d8a94e;
+      --track:#2a2e36; --barmuted:#495060;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+    }
+  }
+  :root[data-theme="light"]{
+    --paper:#f5f3ee; --panel:#fffdf9; --panel-2:#efece4;
+    --ink:#20242b; --ink-soft:#5b6068; --ink-faint:#8b9098;
+    --line:#e2ddd2; --line-strong:#d2ccbe;
+    --accent:#3d4db0; --accent-soft:#e7e9f6;
+    --good:#2f8f5b; --bad:#b4472e; --warn:#b8892a;
+    --track:#e8e4da; --barmuted:#b9bcc6;
+    --shadow:0 1px 2px rgba(30,34,45,.04),0 6px 20px rgba(30,34,45,.05);
+  }
+  :root[data-theme="dark"]{
+    --paper:#14161a; --panel:#1c1f25; --panel-2:#23272e;
+    --ink:#e9e7e1; --ink-soft:#a3a8b2; --ink-faint:#6f757f;
+    --line:#2b2f37; --line-strong:#363b45;
+    --accent:#8b97e8; --accent-soft:#242a44;
+    --good:#5cbe86; --bad:#e08163; --warn:#d8a94e;
+    --track:#2a2e36; --barmuted:#495060;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 28px 80px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink-faint);margin:0 0 14px;}
+  h1{font-size:clamp(26px,4vw,40px);line-height:1.08;letter-spacing:-.02em;
+    font-weight:660;margin:0 0 12px;text-wrap:balance;max-width:20ch;}
+  .lede{font-size:16px;color:var(--ink-soft);max-width:62ch;margin:0;}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;
+    border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:30px;}
+  .toggle{flex:none;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-soft);background:var(--panel);
+    border:1px solid var(--line-strong);border-radius:100px;padding:8px 14px;
+    cursor:pointer;transition:border-color .15s,color .15s;}
+  .toggle:hover{border-color:var(--accent);color:var(--accent);}
+  .toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:44px;}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:18px 18px 16px;box-shadow:var(--shadow);}
+  .tile .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px;}
+  .tile .v{font-size:26px;font-weight:640;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .tile .v small{font-size:14px;color:var(--ink-soft);font-weight:500;}
+  .tile .sub{font-size:12.5px;color:var(--ink-soft);margin-top:5px;}
+
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 6px;}
+  .sec-head h2{font-size:20px;font-weight:640;letter-spacing:-.01em;margin:0;}
+  .sec-head .n{font-family:var(--mono);font-size:12px;color:var(--ink-faint);}
+  .metric-note{font-size:13px;color:var(--ink-soft);margin:0 0 24px;max-width:70ch;}
+  .metric-note code{font-family:var(--mono);font-size:12px;background:var(--panel-2);
+    padding:1px 5px;border-radius:4px;}
+
+  .cards{display:flex;flex-direction:column;gap:12px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);padding:16px 18px;display:grid;
+    grid-template-columns:230px 1fr;gap:24px;align-items:center;}
+  .card.selected{border-color:var(--accent);}
+  .cardL{min-width:0;}
+  .rank{font-family:var(--mono);font-size:11px;color:var(--ink-faint);}
+  .cname{font-size:16px;font-weight:620;letter-spacing:-.01em;margin:2px 0 9px;
+    word-break:break-word;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;
+    padding:3px 8px;border-radius:5px;background:var(--panel-2);color:var(--ink-soft);
+    border:1px solid var(--line);white-space:nowrap;}
+  .chip.feat{color:var(--ink);}
+  .tag-sel{display:inline-block;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--accent);
+    background:var(--accent-soft);border-radius:4px;padding:2px 7px;margin-top:9px;}
+
+  .bars{display:flex;flex-direction:column;gap:5px;min-width:0;}
+  .row{display:grid;grid-template-columns:118px 1fr 46px;gap:10px;align-items:center;}
+  .mname{font-family:var(--mono);font-size:11px;color:var(--ink-soft);
+    text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .row.best .mname{color:var(--ink);font-weight:600;}
+  .track{height:12px;background:var(--track);border-radius:3px;overflow:hidden;position:relative;}
+  .fill{height:100%;background:var(--barmuted);border-radius:3px;width:0;
+    transition:width .7s cubic-bezier(.2,.7,.2,1);}
+  .row.best .fill{background:var(--accent);}
+  .val{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;
+    text-align:right;color:var(--ink-soft);}
+  .row.best .val{color:var(--ink);font-weight:600;}
+  .row.best .val::after{content:" ●";color:var(--accent);font-size:9px;vertical-align:middle;}
+
+  .axis-note{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);
+    margin:16px 0 0;text-align:right;}
+
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);background:var(--panel);}
+  table.matrix{border-collapse:collapse;width:100%;font-size:12.5px;min-width:720px;}
+  table.matrix th,table.matrix td{padding:9px 12px;text-align:right;
+    border-bottom:1px solid var(--line);white-space:nowrap;}
+  table.matrix thead th{font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--ink-faint);font-weight:500;
+    position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line-strong);}
+  table.matrix th.lft,table.matrix td.lft{text-align:left;}
+  table.matrix td.exp{font-weight:600;color:var(--ink);}
+  table.matrix td.feat{font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+  table.matrix td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-soft);}
+  table.matrix tbody tr:last-child td{border-bottom:none;}
+  table.matrix tbody tr:hover td{background:var(--panel-2);}
+  table.matrix td.best{color:var(--ink);font-weight:700;
+    background:var(--accent-soft);position:relative;}
+  table.matrix td.best::after{content:"●";color:var(--accent);font-size:8px;
+    position:absolute;top:6px;right:5px;}
+  table.matrix tr.sel td.exp::before{content:"★ ";color:var(--accent);}
+
+  .prose{max-width:72ch;}
+  .prose p{color:var(--ink-soft);margin:0 0 16px;}
+  .prose strong{color:var(--ink);font-weight:620;}
+  .lever{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;
+    border-top:1px solid var(--line);}
+  .lever .ix{font-family:var(--mono);font-size:12px;color:var(--accent);padding-top:2px;}
+  .lever h3{font-size:15px;font-weight:620;margin:0 0 5px;}
+  .lever p{font-size:14px;margin:0;}
+  .lever .res{font-family:var(--mono);font-size:12px;margin-top:7px;display:inline-block;
+    padding:3px 8px;border-radius:5px;}
+  .res.win{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good);}
+  .res.flat{background:var(--panel-2);color:var(--ink-soft);}
+  .res.loss{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);}
+  code.mono{font-family:var(--mono);font-size:12.5px;background:var(--panel-2);
+    padding:1px 5px;border-radius:4px;color:var(--ink);}
+
+  .divider{height:1px;background:var(--line);margin:52px 0;}
+  footer{margin-top:40px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);
+    border-top:1px solid var(--line);padding-top:20px;line-height:1.7;}
+
+  @media (max-width:720px){
+    .tiles{grid-template-columns:repeat(2,1fr);}
+    .card{grid-template-columns:1fr;gap:16px;}
+    .row{grid-template-columns:98px 1fr 44px;}
+  }
+  @media (prefers-reduced-motion:reduce){.fill{transition:none;}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">JAIST · PIAA pipeline / classification · SCC only</p>
+      <h1>Can we predict when personalization beats the generic model?</h1>
+      <p class="lede">Fourteen experiments on the 3-genre SCC labels, framed as
+        per-user classification (personalization helps = <b>A</b>, vs not).
+        Each experiment sweeps six models; the strongest in each is marked ●.</p>
+    </div>
+    <button class="toggle" id="themeBtn" type="button" aria-label="Toggle theme">◑ theme</button>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <div class="sec-head">
+    <h2>Experiment ledger</h2><span class="n" id="expcount"></span>
+  </div>
+  <p class="metric-note">Score is <strong>macro-F1</strong>, averaged over the
+    12 SCC label files (3 genres × 2 PIAA methods × 2 thresholds), each under
+    <code>repeated stratified 5-fold CV ×5</code>. Bars compare the six models
+    <em>within</em> an experiment; ● is that experiment's best model. Cards are
+    ranked by their best model's score.</p>
+
+  <div class="cards" id="cards"></div>
+  <p class="axis-note">bar axis spans 0.30–0.58 macro-F1 · differences under ~0.02 sit inside fold noise (±0.05–0.10 σ)</p>
+
+  <div class="divider"></div>
+
+  <div class="sec-head"><h2>Model × experiment matrix</h2></div>
+  <p class="metric-note">Same numbers, tabular. Each cell is a model's mean
+    macro-F1 over the 12 SCC files; the <strong>best model in each row is
+    highlighted</strong> ●. Last two columns hold the linear / kernel models —
+    LogReg &amp; SVM for classification rows, <em>LinearRegression &amp; SVR</em>
+    for the regression row. ★ marks the selected config.</p>
+  <div class="tablewrap">
+    <table class="matrix" id="matrix"></table>
+  </div>
+  <p class="axis-note">rows ranked by best-model score</p>
+
+  <div class="divider"></div>
+
+  <div class="sec-head"><h2>How we handle class imbalance</h2></div>
+  <div class="prose">
+    <p>The target comes from a continuous <strong>personalization gain</strong>
+      (PG = PIAA − GIAA correlation) sliced into classes. That slicing makes the
+      classes lopsided: the "personalization hurts" class can be as small as
+      <strong>7 of 129 users</strong>, and even after merging, the minority
+      <strong>A</strong> class ranges from just 8.5% to 39.5% of users across the
+      SCC files. Three deliberate choices keep the models from simply predicting
+      the majority.</p>
+
+    <div class="lever">
+      <div class="ix">01</div>
+      <div>
+        <h3>Reframe 3-class → binary (A vs B+C)</h3>
+        <p>The three-way split starved the tiny B class. Collapsing to
+          "personalization clearly helps" vs "everything else" removed the
+          unlearnable class outright — the single largest gain in the whole study.</p>
+        <span class="res win">mean best macro-F1  0.389 → 0.544  (+0.155)</span>
+      </div>
+    </div>
+
+    <div class="lever">
+      <div class="ix">02</div>
+      <div>
+        <h3>Cost-sensitive learning (per-fold balanced weights)</h3>
+        <p>Every model is trained with inverse-frequency class weights recomputed
+          on each training fold — <code class="mono">compute_class_weight("balanced")</code>
+          wired into each library's native hook (<code class="mono">class_weight</code>
+          for RF/LightGBM/LogReg/SVM, <code class="mono">class_weights</code> for
+          CatBoost, <code class="mono">sample_weight</code> for XGBoost). Minority
+          errors cost more in the loss; <strong>no data is fabricated</strong>.
+          It works: predicted-A rate tracks the true rate on 10 of 12 files.</p>
+        <span class="res win">verified — model does not collapse to majority</span>
+      </div>
+    </div>
+
+    <div class="lever">
+      <div class="ix">03</div>
+      <div>
+        <h3>Synthetic oversampling (SMOTE) — tested, rejected</h3>
+        <p>SMOTE interpolates new minority points between neighbors. Applied to the
+          training fold only, it gave no lift and slightly hurt — because the
+          classes <strong>overlap</strong> in feature space (features barely track
+          PG, Spearman ≈ 0.13), so synthetic points land in majority territory and
+          add noise. Weighting already solved the ratio; SMOTE fought a problem we
+          didn't have.</p>
+        <span class="res loss">macro-F1  0.544 → 0.540 · hurt the scarcest files</span>
+      </div>
+    </div>
+
+    <div class="lever">
+      <div class="ix">✕</div>
+      <div>
+        <h3>Residual floor</h3>
+        <p>Two files — <code class="mono">scenery · t0.1</code> with A = 11 and 16 —
+          still collapse (recall on A ≈ 0.05–0.15). At that count there aren't
+          enough positives to learn a boundary; this is a data limit, not a
+          weighting failure. Evaluation uses <strong>macro-F1</strong>, not
+          accuracy, precisely so these minority classes count equally.</p>
+        <span class="res flat">data-limited, not fixable by resampling</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Metric: macro-F1, repeated stratified 5-fold ×5, mean over 12 SCC files ·
+    Models: RandomForest · CatBoost · LightGBM · XGBoost · LogisticRegression · SVM(RBF)
+    (regression row uses LinearRegression / SVR) ·
+    Champion config: binary A-vs-BC, base+eng (17 feat), per-genre, class-weighted.
+  </footer>
+</div>
+
+<script>
+const DATA = [{"name": "3-class (base)", "features": "base (6)", "feat_n": 6, "framing": "3-class A/B/C", "permodel": {"CatBoost": 0.389, "LightGBM": 0.365, "LogisticRegression": 0.34, "RandomForest": 0.373, "SVM_RBF": 0.335, "XGBoost": 0.371}, "best_model": "CatBoost", "best_score": 0.389}, {"name": "binary (base)", "features": "base (6)", "feat_n": 6, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.539, "LightGBM": 0.537, "LogisticRegression": 0.497, "RandomForest": 0.544, "SVM_RBF": 0.498, "XGBoost": 0.522}, "best_model": "RandomForest", "best_score": 0.544}, {"name": "base+eng", "features": "base+eng (17)", "feat_n": 17, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.541, "LightGBM": 0.539, "LogisticRegression": 0.525, "RandomForest": 0.544, "SVM_RBF": 0.521, "XGBoost": 0.532}, "best_model": "RandomForest", "best_score": 0.544}, {"name": "base+eng+emo", "features": "base+eng+emo (30)", "feat_n": 30, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.525, "LightGBM": 0.532, "LogisticRegression": 0.508, "RandomForest": 0.542, "SVM_RBF": 0.518, "XGBoost": 0.544}, "best_model": "XGBoost", "best_score": 0.544}, {"name": "base+eng+emo+qip", "features": "base+eng+emo+qip (38)", "feat_n": 38, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.525, "LightGBM": 0.535, "LogisticRegression": 0.509, "RandomForest": 0.539, "SVM_RBF": 0.523, "XGBoost": 0.527}, "best_model": "RandomForest", "best_score": 0.539}, {"name": "eng+emo", "features": "eng+emo (24)", "feat_n": 24, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.522, "LightGBM": 0.533, "LogisticRegression": 0.496, "RandomForest": 0.538, "SVM_RBF": 0.513, "XGBoost": 0.541}, "best_model": "XGBoost", "best_score": 0.541}, {"name": "all60", "features": "all60 (60)", "feat_n": 60, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.518, "LightGBM": 0.519, "LogisticRegression": 0.5, "RandomForest": 0.532, "SVM_RBF": 0.513, "XGBoost": 0.526}, "best_model": "RandomForest", "best_score": 0.532}, {"name": "pooled+domain", "features": "base+eng+genre (19)", "feat_n": 19, "framing": "binary, pooled", "permodel": {"RandomForest": 0.546, "CatBoost": 0.545, "LightGBM": 0.529, "XGBoost": 0.533, "LogisticRegression": 0.469, "SVM_RBF": 0.521}, "best_model": "RandomForest", "best_score": 0.546}, {"name": "regression on PG", "features": "base+eng (17)", "feat_n": 17, "framing": "regress PG -> threshold", "permodel": {"CatBoost": 0.548, "LightGBM": 0.522, "LinearRegression": 0.526, "RandomForest": 0.526, "SVR_RBF": 0.546, "XGBoost": 0.537}, "best_model": "CatBoost", "best_score": 0.548}, {"name": "base+eng+onehot", "features": "base+eng+onehot (126)", "feat_n": 126, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.522, "LightGBM": 0.527, "LogisticRegression": 0.482, "RandomForest": 0.529, "SVM_RBF": 0.472, "XGBoost": 0.524}, "best_model": "RandomForest", "best_score": 0.529}, {"name": "onehot only", "features": "onehot only (109)", "feat_n": 109, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.472, "LightGBM": 0.478, "LogisticRegression": 0.462, "RandomForest": 0.47, "SVM_RBF": 0.458, "XGBoost": 0.476}, "best_model": "LightGBM", "best_score": 0.478}, {"name": "SMOTE", "features": "base+eng (17)", "feat_n": 17, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.54, "LightGBM": 0.53, "LogisticRegression": 0.524, "RandomForest": 0.537, "SVM_RBF": 0.527, "XGBoost": 0.532}, "best_model": "CatBoost", "best_score": 0.54}, {"name": "SMOTE+weight", "features": "base+eng (17)", "feat_n": 17, "framing": "binary A vs BC", "permodel": {"CatBoost": 0.54, "LightGBM": 0.53, "LogisticRegression": 0.524, "RandomForest": 0.537, "SVM_RBF": 0.527, "XGBoost": 0.532}, "best_model": "CatBoost", "best_score": 0.54}];
+const ORDER = ["RandomForest","CatBoost","LightGBM","XGBoost","LinearRegression","LogisticRegression","SVR_RBF","SVM_RBF"];
+const AX_MIN = 0.30, AX_MAX = 0.58;
+const SELECTED = "base+eng";
+
+// summary tiles
+const ranked = [...DATA].sort((a,b)=>b.best_score-a.best_score);
+const top = ranked[0];
+const binBase = DATA.find(d=>d.name==="binary (base)");
+const tri = DATA.find(d=>d.name==="3-class (base)");
+const tiles = [
+  {k:"Selected config", v:"base+eng", sub:"binary · per-genre · 17 features"},
+  {k:"Best macro-F1 (SCC)", v:top.best_score.toFixed(3)+"", sub:top.best_model+" · "+top.name},
+  {k:"Experiments", v:DATA.length+"", sub:"6 models each · "+DATA.length*6+" model runs"},
+  {k:"Biggest lever", v:"+0.16", sub:"3-class → binary reframe"},
+];
+document.getElementById("tiles").innerHTML = tiles.map(t=>
+  `<div class="tile"><div class="k">${t.k}</div><div class="v">${t.v}</div><div class="sub">${t.sub}</div></div>`).join("");
+document.getElementById("expcount").textContent = DATA.length+" experiments · 6 models";
+
+function modelsSorted(pm){
+  const keys = Object.keys(pm);
+  return keys.sort((a,b)=>{
+    const ia=ORDER.indexOf(a), ib=ORDER.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib);
+  });
+}
+function pct(v){return Math.max(0,Math.min(100,(v-AX_MIN)/(AX_MAX-AX_MIN)*100));}
+
+document.getElementById("cards").innerHTML = ranked.map((d,i)=>{
+  const rows = modelsSorted(d.permodel).map(m=>{
+    const v = d.permodel[m], best = m===d.best_model;
+    return `<div class="row${best?' best':''}">
+      <div class="mname">${m}</div>
+      <div class="track"><div class="fill" data-w="${pct(v)}"></div></div>
+      <div class="val">${v.toFixed(3)}</div></div>`;
+  }).join("");
+  const sel = d.name===SELECTED;
+  return `<div class="card${sel?' selected':''}">
+    <div class="cardL">
+      <div class="rank">#${String(i+1).padStart(2,'0')}</div>
+      <div class="cname">${d.name}</div>
+      <div class="chips">
+        <span class="chip feat">${d.features}</span>
+        <span class="chip">${d.framing}</span>
+      </div>
+      ${sel?'<span class="tag-sel">selected config</span>':''}
+    </div>
+    <div class="bars">${rows}</div>
+  </div>`;
+}).join("");
+
+// animate fills after paint
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  document.querySelectorAll(".fill").forEach(f=>{f.style.width=f.dataset.w+"%";});
+}));
+
+// model x experiment matrix
+const COLS = [
+  {key:"RandomForest", alt:null, label:"RandomForest"},
+  {key:"CatBoost", alt:null, label:"CatBoost"},
+  {key:"LightGBM", alt:null, label:"LightGBM"},
+  {key:"XGBoost", alt:null, label:"XGBoost"},
+  {key:"LogisticRegression", alt:"LinearRegression", label:"LogReg / Linear"},
+  {key:"SVM_RBF", alt:"SVR_RBF", label:"SVM / SVR"},
+];
+const head = `<thead><tr>
+  <th class="lft">Experiment</th><th class="lft">Features</th>
+  ${COLS.map(c=>`<th>${c.label}</th>`).join("")}</tr></thead>`;
+const body = ranked.map(d=>{
+  const sel = d.name===SELECTED ? " sel" : "";
+  const cells = COLS.map(c=>{
+    const k = (c.key in d.permodel) ? c.key : (c.alt in d.permodel ? c.alt : null);
+    if(k===null) return `<td class="num">—</td>`;
+    const v = d.permodel[k];
+    const isBest = k===d.best_model;
+    return `<td class="num${isBest?' best':''}">${v.toFixed(3)}</td>`;
+  }).join("");
+  return `<tr class="${sel}">
+    <td class="lft exp">${d.name}</td>
+    <td class="lft feat">${d.features}</td>${cells}</tr>`;
+}).join("");
+document.getElementById("matrix").innerHTML = head + `<tbody>${body}</tbody>`;
+
+// theme toggle
+const btn=document.getElementById("themeBtn");
+btn.addEventListener("click",()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+  const isDark = cur? cur==="dark" : sysDark;
+  document.documentElement.setAttribute("data-theme", isDark?"light":"dark");
+});
+</script>

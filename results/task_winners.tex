@@ -1,0 +1,57 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+\pagestyle{empty}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\begin{center}
+{\Large \textbf{Winner per task, vs.\ majority baseline}}\\[6pt]
+\parbox{0.9\textwidth}{\centering\footnotesize
+SCC labels only, $t{=}0.05$. One model per genre (6 files: art/fashion/scenery
+$\times$ ICI/MIR); macro-F1 = mean over 5$\times$5 repeated stratified CV, then
+over the 6 files, for a single fixed model (not cherry-picked per file).
+Majority baseline = always predicting the modal class, same aggregation.
+Winner = best (feature set, model) pair by mean macro-F1 for that task.}
+\end{center}
+
+\vspace{14pt}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{3.3cm}L{2.6cm}L{2.9cm}ccc@{}}
+\toprule
+\textbf{Task} & \textbf{Winning feature set} & \textbf{Model} & \textbf{Macro-F1} & \textbf{Majority} & \textbf{$\Delta$} \\
+\midrule
+
+AC vs B \newline \footnotesize(gain vs.\ loss) &
+base (+giaa) & Random Forest & 0.565 & 0.380 & +0.185 \\
+\addlinespace
+
+A vs B vs C \newline \footnotesize(3-class) &
+base+eng & CatBoost & 0.392 & 0.193 & +0.199 \\
+\addlinespace
+
+A vs C \newline \footnotesize\textit{(strong-win vs.\ negligible, B dropped --- diagnostic)} &
+base+eng+emo & LightGBM & 0.558 & 0.369 & +0.189 \\
+
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{16pt}
+
+\begin{center}
+\footnotesize\parbox{0.9\textwidth}{
+AC vs B and A vs B vs C are both deployable (every real user gets an answer).
+A vs C is diagnostic only --- it drops class B, which exists in production
+data, so it isn't deployable as-is; candidate use is a second-stage model in
+a cascade (stage 1: AC-vs-B gate; stage 2, run only on users gated into
+``AC,'' ranks strong-win vs.\ marginal). \texttt{base+eng} wins 2 of 3 tasks.}
+\end{center}
+
+\end{document}

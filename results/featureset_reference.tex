@@ -1,0 +1,119 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\pagestyle{empty}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hangafter=1}p{#1}}
+
+\begin{document}
+
+\begin{center}
+{\Large \textbf{How each feature set is built}}\\[6pt]
+\parbox{0.9\textwidth}{\centering\footnotesize
+Every set below is computed purely from pre-finetune signals (raw ratings, crowd
+aggregates, GIAA scores) --- never from \mbox{\texttt{PIAA\_*}}/\mbox{\texttt{PG}}, which would
+leak the label. Feature counts include \mbox{\texttt{giaa\_srocc}}/\mbox{\texttt{giaa\_ccc}}
+where noted; ``base'' = the original 6 behavioral columns.}
+\end{center}
+
+\vspace{10pt}
+
+\begin{longtable}{@{}L{3.4cm}cL{10.5cm}@{}}
+\toprule
+\textbf{Feature set} & \textbf{\#feat} & \textbf{What's in it} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature set} & \textbf{\#feat} & \textbf{What's in it} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+base (+giaa) & 8 &
+6 behavioral columns (\mbox{\texttt{consistency\_mae}}, \mbox{\texttt{consistency\_n\_pairs}},
+\mbox{\texttt{early\_divergence\_mae}}, \mbox{\texttt{early\_n\_items}}, \mbox{\texttt{typicality\_1}},
+\mbox{\texttt{typicality\_0}}) + 2 GIAA headroom scores (\mbox{\texttt{giaa\_srocc}},
+\mbox{\texttt{giaa\_ccc}}) --- how well the generic model already fits this user. \\
+\addlinespace
+
+base+eng & 19 &
+Adds 11 rating/crowd-deviation columns: rating volume \& spread
+(\mbox{\texttt{n\_ratings}}, \mbox{\texttt{rating\_mean}}, \mbox{\texttt{rating\_std}}), deviation from
+crowd mean (\mbox{\texttt{dev\_abs\_mean}}, \mbox{\texttt{dev\_signed\_mean}}, \mbox{\texttt{z\_abs\_mean}},
+\mbox{\texttt{z\_std}}), picture context (\mbox{\texttt{pic\_sd\_mean}}, \mbox{\texttt{pic\_nusers\_mean}}),
+and crowd agreement (\mbox{\texttt{conformity\_rate}}, \mbox{\texttt{user\_crowd\_corr}}). \\
+\addlinespace
+
+base+eng+emo & 32 &
+Adds 13 emotion-response aggregates per user: mean of 10 emotion dimensions
+(Like, Beautiful, Distasteful, Impressed, \ldots) + std of Aesthetic/Like +
+median response time. \\
+\addlinespace
+
+base+eng+emo+qip & 40 &
+Adds 8 principal components (unsupervised PCA, fit once, no label leakage) of
+46 handcrafted image-content properties, averaged per user over the pictures
+they rated. \\
+\addlinespace
+
+eng+emo & 24 &
+Ablation: drops the 8 base behavioral/giaa columns entirely, keeping only
+rating-engineered + emotion features --- tests whether base is replaceable. \\
+\addlinespace
+
+all60 (+giaa) & 62 &
+Adds 22 columns: age, gender, education, nationality (one-hot/ordinal) +
+Q1--Q10 personality survey + per-domain learn/interest ratings. The
+``kitchen sink'' set. \\
+\addlinespace
+
+onehot only & 109 &
+Reproduces the XPASS paper's user-representation vector: Q1--Q10 + domain
+interest as 7-dim one-hots (70+21), age binned into 5 groups, gender/education/
+nationality one-hot. No behavioral or rating signal at all. \\
+\addlinespace
+
+base+eng+onehot & 128 &
+Tests whether the paper-style user vector adds anything on top of the
+rating-behavior features. \\
+\addlinespace
+
+base4+typ2 & 17 &
+consistency + early-divergence (4 cols, no typicality/giaa) + a redesigned
+typicality block: leave-one-out crowd mean/sd, continuous z-score (not
+thresholded 0/1), soft (p-value) and percentile typicality, plus rating
+volume/picture-context/crowd-corr (13 cols). Isolates the effect of a
+better typicality encoding. \\
+\addlinespace
+
+SMOTE variants & 19 &
+Same features as base+eng; \mbox{\texttt{class\_weight}} (balanced loss, no
+resampling -- the reference), \mbox{\texttt{smote}} (synthetic minority
+over-sampling in-fold only), \mbox{\texttt{smote+weight}} (both combined). Tests
+imbalance-handling, not a new feature set. \\
+\addlinespace
+
+pooled+domain\textsuperscript{$\dagger$} & 21 &
+Same 19 columns as base+eng, plus \mbox{\texttt{genre\_art}}/\mbox{\texttt{genre\_fashion}}
+dummies (scenery = reference), with all 3 genres' rows concatenated into one
+387-row training set instead of one model per genre. \\
+
+\end{longtable}
+
+\vspace{4pt}
+
+\begin{center}
+\footnotesize\parbox{0.9\textwidth}{
+\textsuperscript{$\dagger$} pooled+domain trains one shared model across all
+genres rather than a separate model per genre, and is evaluated on a much
+thinner sample (2 method-combos vs.\ 6 genre-method files for every other
+row) --- out of scope for the current per-genre deployment goal; included
+here only for completeness of the feature-set inventory.}
+\end{center}
+
+\end{document}
